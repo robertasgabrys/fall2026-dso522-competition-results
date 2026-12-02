@@ -1,1 +1,1 @@
-# fall2026-dso522-competition-results
+# DSO 522: Forecasting Competition Results
