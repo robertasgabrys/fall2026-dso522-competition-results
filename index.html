@@ -12,6 +12,11 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#141012);--ink:light-dark(#1d1a1b,#f2ecec);--mute:light-dark(#6b6466,#b3a9ab);--line:light-dark(#e6e0e1,#3a3234);--card:light-dark(#f7f4f4,#1e181a);--card:light-dark(#faf7f7,#1d1719);--car:#990000;--gold:#FFCC00;--carsoft:light-dark(#fbe7e7,#3d1414);--bar:light-dark(#d9d2d3,#4a4043)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+.two{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(22px,3vw,44px);align-items:start}
+@media(max-width:960px){.two{grid-template-columns:minmax(0,1fr)}}
+.wrap{max-width:1320px!important}
+.gbox h4{font:800 18px Archivo,Inter,sans-serif;margin:26px 0 4px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
 h1{font-size:clamp(30px,4.6vw,48px);font-weight:800}
@@ -26,7 +31,8 @@ button{font:600 16px Inter,sans-serif;padding:10px 18px;min-height:48px;border-r
 button.ghost{background:transparent;color:#fff;border-color:#fff}
 input:focus-visible,button:focus-visible,.tabs button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #msg{margin-top:14px;font-weight:600;min-height:1.6em;color:#fff}
-.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:16px}
+.summary .big{grid-column:span 2}
 .summary div{background:rgba(255,255,255,.12);border-radius:10px;padding:10px 14px}.summary b{display:block;font:800 26px Archivo,sans-serif;color:#fff}.summary span{font-size:13px;color:#f6dada}
 .lead{color:var(--mute);max-width:75ch;margin:4px 0 18px}
 .bars{display:grid;gap:8px}
@@ -68,24 +74,18 @@ tr.bm td{color:var(--mute);font-style:italic;border-bottom:0}
 <div class="summary" id="sum" hidden></div>
 </div></header><div class="gold"></div>
 
-<section class="band"><div class="wrap">
+<section class="band"><div class="wrap two">
+<div>
 <h2>Overall standings</h2>
-<p class="lead">Overall score out of 100: each goal gives 100 points for 1st place down to 0 for 10th, then the goals are weighted as in the competition rules (weights in the last section).</p>
+<p class="lead">Overall score out of 100: each goal gives 100 points for 1st place down to 0 for 10th, then the goals are weighted as in the competition rules (weights at the bottom of the page).</p>
 <div class="bars" id="bars"></div>
-</div></section>
-
-<section class="band" style="padding-top:0"><div class="wrap">
+</div>
+<div>
 <h2>Results by goal</h2>
 <p class="lead">Each table is sorted from 1st to 10th. The benchmark row is the naive forecast every team had to beat; it is not ranked.</p>
 <div class="tabs" role="tablist" id="tabs"></div>
 <div class="gbox" id="goal"></div>
-</div></section>
-
-<section class="band" style="padding-top:0"><div class="wrap">
-<h2>Where the errors came from</h2>
-<p class="lead">Hourly MAPE (%) in the hardest parts of each year, so you can see where your model lost accuracy. Not part of the score. Lower is better.</p>
-<div class="tabs" role="tablist" id="ytabs"></div>
-<div class="scroll"><table id="diag"></table></div>
+</div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
@@ -104,14 +104,14 @@ const D={"rows": [{"code": "N6A6", "Goal 1 MAPE": 3.5911, "Goal 2 MAPE": 3.9678,
 const R=D.rows,B=D.bench;
 const pct=v=>v.toFixed(2)+'%',hrs=v=>v.toFixed(2)+' h',mil=v=>'$'+(v/1e6).toFixed(2)+'M',p1=v=>v.toFixed(1)+'%';
 const G=[
- {n:1,t:'2005 hourly load, forecast one day ahead',w:20,k:'Goal 1 MAPE',cols:[['Hourly MAPE','Goal 1 MAPE',pct]]},
- {n:2,t:'2005 daily peak load',w:10,k:'Goal 2 MAPE',cols:[['Daily peak MAPE','Goal 2 MAPE',pct]]},
- {n:3,t:'2005 daily peak hour',w:10,k:'Goal 3 MAE',cols:[['Peak-hour error','Goal 3 MAE',hrs],['Days with exact peak hour','Goal 3 exact%',p1]]},
- {n:4,t:'2006 hourly load, forecast a year ahead',w:30,k:'Goal 4 MAPE',cols:[['Hourly MAPE','Goal 4 MAPE',pct]]},
- {n:5,t:'2006 daily peak load',w:10,k:'Goal 5 MAPE',cols:[['Daily peak MAPE','Goal 5 MAPE',pct]]},
- {n:6,t:'2006 daily peak hour',w:10,k:'Goal 6 MAE',cols:[['Peak-hour error','Goal 6 MAE',hrs],['Days with exact peak hour','Goal 6 exact%',p1]]},
- {n:7,t:'2005 electricity procurement cost',w:5,k:'Goal 7 savings $',cols:[['Total cost','Goal 7 cost $',mil],['Savings vs benchmark','Goal 7 savings $',mil]]},
- {n:8,t:'2006 electricity procurement cost',w:5,k:'Goal 8 savings $',cols:[['Total cost','Goal 8 cost $',mil],['Savings vs benchmark','Goal 8 savings $',mil]]}
+ {n:1,t:'2005 hourly load, forecast one day ahead',w:20,k:'Goal 1 MAPE',cols:[['Hourly MAPE','Goal 1 MAPE',pct]],rb:'hourly MAPE (lower is better)',yr:2005},
+ {n:2,t:'2005 daily peak load',w:10,k:'Goal 2 MAPE',cols:[['Daily peak MAPE','Goal 2 MAPE',pct]],rb:'daily peak MAPE (lower is better)'},
+ {n:3,t:'2005 daily peak hour',w:10,k:'Goal 3 MAE',cols:[['Peak-hour error','Goal 3 MAE',hrs],['Days with exact peak hour','Goal 3 exact%',p1]],rb:'peak-hour error (lower is better)'},
+ {n:4,t:'2006 hourly load, forecast a year ahead',w:30,k:'Goal 4 MAPE',cols:[['Hourly MAPE','Goal 4 MAPE',pct]],rb:'hourly MAPE (lower is better)',yr:2006},
+ {n:5,t:'2006 daily peak load',w:10,k:'Goal 5 MAPE',cols:[['Daily peak MAPE','Goal 5 MAPE',pct]],rb:'daily peak MAPE (lower is better)'},
+ {n:6,t:'2006 daily peak hour',w:10,k:'Goal 6 MAE',cols:[['Peak-hour error','Goal 6 MAE',hrs],['Days with exact peak hour','Goal 6 exact%',p1]],rb:'peak-hour error (lower is better)'},
+ {n:7,t:'2005 electricity procurement cost',w:5,k:'Goal 7 savings $',cols:[['Total cost','Goal 7 cost $',mil],['Savings vs benchmark','Goal 7 savings $',mil]],rb:'savings vs benchmark (higher is better)'},
+ {n:8,t:'2006 electricity procurement cost',w:5,k:'Goal 8 savings $',cols:[['Total cost','Goal 8 cost $',mil],['Savings vs benchmark','Goal 8 savings $',mil]],rb:'savings vs benchmark (higher is better)'}
 ];
 const Y={2005:['2005','Goal 1 MAPE','Goal 1 MAPE rank'],2006:['2006','Goal 4 MAPE','Goal 4 MAPE rank']};
 const DG=[['All hours',y=>y==2005?'Goal 1 MAPE':'Goal 4 MAPE'],['Summer (Jun–Aug)',y=>y+' MAPE summer JJA'],['Winter (Dec–Feb)',y=>y+' MAPE winter DJF'],['Hottest 10% of days',y=>y+' hourly MAPE hottest 10% days'],['Coldest 10% of days',y=>y+' hourly MAPE coldest 10% days'],['Top 5% load hours',y=>y+' MAPE top-5% load hours']];
@@ -121,23 +121,22 @@ ov.forEach((r,i)=>r.orank=i+1);
 const cls=r=>r.code===me?' class="me"':'';
 function bars(){document.getElementById('bars').innerHTML=ov.map(r=>`<div class="br${r.code===me?' me':''}"><span class="rk">${r.orank}</span><span class="cd">${r.code}</span><div class="track"><div class="fill" style="width:${Math.max(r['P:Overall'],1)}%"></div></div><span class="val">${r['P:Overall'].toFixed(1)}</span></div>`).join('')}
 function tabs(){document.getElementById('tabs').innerHTML=G.map((g,i)=>`<button role="tab" aria-selected="${i===gi}" data-i="${i}">Goal ${g.n}</button>`).join('');
- document.getElementById('ytabs').innerHTML=[2005,2006].map(y=>`<button role="tab" aria-selected="${y===yy}" data-y="${y}">${y}</button>`).join('')}
+}
 function goal(){const g=G[gi],rk='P:'+g.k+' rank',pt='P:'+g.k+' pts',wt='P:'+g.k+' w';
  const s=[...R].sort((a,b)=>a[rk]-b[rk]);
  const head=`<tr><th>Rank</th><th>Team</th>${g.cols.map(c=>`<th>${c[0]}</th>`).join('')}<th>Points (of 100)</th><th>Adds to overall</th></tr>`;
  const body=s.map(r=>`<tr${cls(r)}><td>${r[rk]}</td><td>${r.code}</td>${g.cols.map(c=>`<td>${c[2](r[c[1]])}</td>`).join('')}<td>${r[pt].toFixed(1)}</td><td>${r[wt].toFixed(1)}</td></tr>`).join('');
  const bm=`<tr class="bm"><td>–</td><td>Benchmark</td>${g.cols.map(c=>`<td>${c[1].includes('savings')?'$0.00M':c[2](B[c[1]])}</td>`).join('')}<td></td><td></td></tr>`;
  const mine=R.find(r=>r.code===me);
- document.getElementById('goal').innerHTML=`<h3>Goal ${g.n}: ${g.t}</h3><p>Weight ${g.w}% of the overall score. Ranked by ${g.cols[g.cols.length>1&&g.n>6?1:0][0].toLowerCase()}${g.n>6?' (higher is better)':' (lower is better)'}.${mine?` Your team placed <b>${mine[rk]} of 10</b>.`:''}</p><div class="scroll"><table class="stack"><thead>${head}</thead><tbody>${body}${bm}</tbody></table></div>`}
-function diag(){const s=[...R].sort((a,b)=>a[Y[yy][1]]-b[Y[yy][1]]);
- document.getElementById('diag').innerHTML=`<thead><tr><th>Rank (all hours)</th><th>Team</th>${DG.map(d=>`<th>${d[0]}</th>`).join('')}</tr></thead><tbody>`+
- s.map((r,i)=>`<tr${cls(r)}><td>${i+1}</td><td>${r.code}</td>${DG.map(d=>`<td>${pct(r[d[1](yy)])}</td>`).join('')}</tr>`).join('')+
- `<tr class="bm"><td>–</td><td>Benchmark</td>${DG.map(d=>`<td>${pct(B[d[1](yy)])}</td>`).join('')}</tr></tbody>`;document.getElementById('diag').className='stack'}
+ document.getElementById('goal').innerHTML=`<h3>Goal ${g.n}: ${g.t}</h3><p>Weight ${g.w}% of the overall score. Ranked by ${g.rb}.${mine?` Your team placed <b>${mine[rk]} of 10</b>.`:''}</p><div class="scroll"><table class="stack"><thead>${head}</thead><tbody>${body}${bm}</tbody></table></div>${g.yr?diag(g.yr):''}`}
+function diag(y){const k=Y[y][1],s=[...R].sort((a,b)=>a[k]-b[k]);
+ return `<h4>Where the Goal ${y==2005?1:4} errors came from</h4><p>Hourly MAPE in the hardest parts of ${y}, so you can see where accuracy was lost. Not part of the score.</p><div class="scroll"><table class="stack"><thead><tr><th>Rank</th><th>Team</th>${DG.map(d=>`<th>${d[0]}</th>`).join('')}</tr></thead><tbody>`+
+ s.map((r,i)=>`<tr${cls(r)}><td>${i+1}</td><td>${r.code}</td>${DG.map(d=>`<td>${pct(r[d[1](y)])}</td>`).join('')}</tr>`).join('')+
+ `<tr class="bm"><td>–</td><td>Benchmark</td>${DG.map(d=>`<td>${pct(B[d[1](y)])}</td>`).join('')}</tr></tbody></table></div>`}
 function summary(){const el=document.getElementById('sum'),m=R.find(r=>r.code===me);
- if(!m){el.hidden=true;return}
- const best=G.map(g=>[g.n,m['P:'+g.k+' rank']]).sort((a,b)=>a[1]-b[1])[0];
- el.innerHTML=`<div><b>${m.orank} of 10</b><span>Overall rank</span></div><div><b>${m['P:Overall'].toFixed(1)}</b><span>Overall score (of 100)</span></div><div><b>Goal ${best[0]}</b><span>Your best goal: rank ${best[1]}</span></div><div><b>${pct(m['Goal 4 MAPE'])}</b><span>Goal 4 hourly MAPE (largest weight)</span></div>`;el.hidden=false}
-function all(){bars();tabs();goal();diag();summary()}
+ if(!m){el.hidden=true;el.innerHTML='';return}
+ el.innerHTML=`<div class="big"><b>${m.orank} of 10</b><span>Overall rank (score ${m['P:Overall'].toFixed(1)} of 100)</span></div>`+G.map(g=>`<div><b>${m['P:'+g.k+' rank']} of 10</b><span>Goal ${g.n} rank</span></div>`).join('');el.hidden=false}
+function all(){bars();tabs();goal();summary()}
 function setCode(c){c=(c||'').trim().toUpperCase();const msg=document.getElementById('msg');
  if(!c){me=null;msg.textContent='';all();return}
  if(R.some(r=>r.code===c)){me=c;msg.textContent='Showing team '+c+' in red in every table.';try{localStorage.setItem('dso522code',c)}catch(e){}}
@@ -146,7 +145,6 @@ function setCode(c){c=(c||'').trim().toUpperCase();const msg=document.getElement
 document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();setCode(document.getElementById('code').value)});
 document.getElementById('clr').addEventListener('click',()=>{document.getElementById('code').value='';try{localStorage.removeItem('dso522code')}catch(e){};setCode('')});
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){gi=+b.dataset.i;tabs();goal()}});
-document.getElementById('ytabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){yy=+b.dataset.y;tabs();diag()}});
 let saved='';try{saved=localStorage.getItem('dso522code')||''}catch(e){}
 if(saved){document.getElementById('code').value=saved;setCode(saved)}else all();
 }
