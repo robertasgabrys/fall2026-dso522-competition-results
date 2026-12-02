@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>DSO 522: Forecasting Competition Description</title>
+  
+  <style>
+  :root{color-scheme:light dark;--bg:light-dark(#fff,#141012);--ink:light-dark(#1d1a1b,#f2ecec);--mute:light-dark(#6b6466,#b3a9ab);--line:light-dark(#e6e0e1,#3a3234);--card:light-dark(#faf7f7,#1d1719);--car:#990000}
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif}
+  header.top{background:var(--car);color:#fff;padding:22px max(5vw,16px);border-bottom:8px solid #FFCC00}
+  header.top a{color:#fff;font-weight:600}
+  main{max-width:860px;margin:0 auto;padding:28px max(5vw,16px) 60px}
+  h1,h2{font-family:Archivo,Inter,sans-serif;line-height:1.15}h1{font-size:30px;margin-top:34px}h2{font-size:22px;margin-top:26px}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}th{color:var(--mute)}
+  .tw{overflow-x:auto}a{color:var(--car)}code{background:var(--card);padding:1px 4px;border-radius:4px}
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="top"><a href="index.html">← Back to the competition results</a></header><main>
+
+<h1
+id="electricity-load-forecasting-energy-market-competition"><strong>Electricity
+Load Forecasting &amp; Energy Market Competition</strong></h1>
+<h2
+id="dso-522-applied-time-series-forecasting-team-competition-four-students-per-team"><strong>DSO
+522 Applied Time Series Forecasting · Team competition · Four students
+per team</strong></h2>
+<p><strong>Deadline:</strong> November 29 at 11:59 PM Pacific Time,
+submitted through Brightspace. <strong>Final presentation:</strong> 10
+minutes per team, during the last week of class.</p>
+<h1 id="your-role"><strong>1 Your role</strong></h1>
+<p>You have just joined the load forecasting and energy procurement desk
+of a US electric utility. The utility serves homes, hospitals, offices
+and factories in a single metropolitan area, and it must have enough
+electricity for every hour of the year. It cannot wait to see how much
+its customers use: most of each day’s energy is scheduled the day
+before, and planning decisions are made a year or more ahead.</p>
+<p>Your desk has two jobs:</p>
+<ul>
+<li><p><strong>Operations:</strong> every day, forecast tomorrow’s
+hourly demand, its peak, and the hour of the peak. The utility buys
+tomorrow’s energy based on your numbers.</p></li>
+<li><p><strong>Planning:</strong> forecast next year’s hourly demand, so
+the utility can budget, sign energy contracts and make sure it has
+enough capacity for the peaks.</p></li>
+</ul>
+<p>Leadership will judge you the way a utility judges its forecasters:
+by accuracy, and by how much money your forecasts save or cost.</p>
+<h1 id="how-the-utility-buys-electricity"><strong>2 How the utility buys
+electricity</strong></h1>
+<p>The utility buys electricity in a wholesale market with two
+stages.</p>
+<ul>
+<li><p><strong>Day-ahead market.</strong> On the morning before each
+operating day, the utility submits how much energy it will need in each
+of tomorrow’s 24 hours. The market sets a <strong>day-ahead
+price</strong> for each hour. In PJM, the largest US market, bids for
+tomorrow currently close at 11:00 AM today.</p></li>
+<li><p><strong>Real-time market.</strong> Tomorrow, customers use what
+they use. Any difference between what was bought day-ahead and what was
+actually used is settled at the <strong>real-time price</strong>, which
+reflects conditions in that hour.</p></li>
+</ul>
+<p>A forecast error therefore costs money in both directions:</p>
+<ul>
+<li><p><strong>Too low (shortfall):</strong> the utility must buy the
+missing energy in real time. On a hot afternoon when everyone’s demand
+comes in higher than expected, real-time prices can jump to several
+times the day-ahead price.</p></li>
+<li><p><strong>Too high (surplus):</strong> the utility sells the extra
+energy back in real time, usually at a lower price than it
+paid.</p></li>
+</ul>
+<p>On top of the price difference, deviations usually carry extra
+charges for the cost of balancing the grid. Section 6 gives the exact
+settlement rules used in this competition.</p>
+<h1 id="why-the-peak-and-its-timing-matter"><strong>3 Why the peak and
+its timing matter</strong></h1>
+<p>Two days can use the same total energy but stress the system very
+differently. A sharp peak at 6 PM may require starting an expensive
+peaking power plant, or calling a demand-response event in which
+customers are paid to cut their use for a few hours. Both decisions are
+made the day before. The utility therefore needs three numbers for every
+day: the hourly load profile, the <strong>size</strong> of the daily
+peak, and the <strong>hour</strong> in which it occurs.</p>
+<h1 id="data-httpsgithub.comrobertasgabrysforecastingdata"><strong>4
+Data: <a
+href="https://github.com/robertasgabrys/ForecastingData">https://github.com/robertasgabrys/ForecastingData</a></strong></h1>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Competition_Data_2002-2005_Load_and_2002-2006_Temperature.xlsx</td>
+<td>Hourly load, 2002–2005, and hourly temperatures, 2002–2006, for the
+utility’s service area (city undisclosed)</td>
+</tr>
+<tr class="even">
+<td>Day_Ahead_Temperature_Forecasts_2002-2005.csv</td>
+<td>For each hour, the temperature forecast issued on the morning of the
+previous day, 2002–2005</td>
+</tr>
+<tr class="odd">
+<td>Historical_Market_Prices_2002-2005.csv</td>
+<td>Hourly day-ahead and real-time prices, 2002–2005, $/MWh</td>
+</tr>
+<tr class="even">
+<td>SubmissionTemplate.xlsx</td>
+<td>The workbook you fill in and submit</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Data dictionary:</strong></p>
+<ul>
+<li><p><strong>Load</strong> is the electricity customers used in each
+hour, in <strong>kWh</strong>. 1,000 kWh = 1 MWh.</p></li>
+<li><p><strong>Temperatures</strong> are in degrees Fahrenheit.</p></li>
+<li><p><strong>Hour</strong> runs from 1 to 24 and follows the industry
+“hour ending” convention: Hour 1 is midnight to 1 AM, Hour 18 is 5 PM to
+6 PM.</p></li>
+<li><p><strong>Temperature forecasts</strong> obtained from the weather
+channel.</p></li>
+<li><p><strong>Prices</strong> obtained from the energy trading
+platform.</p></li>
+<li><p><strong>Held back by the instructor:</strong> actual 2006 load
+and 2006 prices. These are used for scoring.</p></li>
+</ul>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Period</th>
+<th style="text-align: left;">Load</th>
+<th style="text-align: left;">Temperature</th>
+<th style="text-align: left;">Prices</th>
+<th style="text-align: left;">Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">2002–2004</td>
+<td style="text-align: left;">Given</td>
+<td style="text-align: left;">Given</td>
+<td style="text-align: left;">Given</td>
+<td style="text-align: left;">Building and testing models</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2005</td>
+<td style="text-align: left;">Given</td>
+<td style="text-align: left;">Given</td>
+<td style="text-align: left;">Given</td>
+<td style="text-align: left;">Day-by-day operational forecasting (Part
+A)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2006</td>
+<td style="text-align: left;">Withheld</td>
+<td style="text-align: left;">Given</td>
+<td style="text-align: left;">Withheld</td>
+<td style="text-align: left;">Year-ahead planning forecast (Part B)</td>
+</tr>
+</tbody>
+</table></div>
+<h1 id="the-eight-goals"><strong>5 The eight goals</strong></h1>
+<h2
+id="part-a-operations.-forecast-every-day-of-2005-one-day-at-a-time"><strong>Part
+A: Operations. Forecast every day of 2005, one day at a
+time</strong></h2>
+<p>Each evening of 2005 you forecast the next day. Your forecast for a
+date may use <strong>only information available by the end of the
+previous day</strong>:</p>
+<ul>
+<li><p>actual load, temperatures and prices up to and including the
+previous day;</p></li>
+<li><p>the <strong>temperature forecast for the target day</strong>,
+which was issued the previous morning;</p></li>
+<li><p>the calendar.</p></li>
+</ul>
+<p>You may <strong>not</strong> use the target day’s actual
+temperatures, load or prices. Past prices may be used only as lagged
+inputs, never for the target day itself. (A real desk submits its
+forecast a few hours before the market closes on the previous morning;
+for simplicity, you may use all of the previous day.)</p>
+<p>So the forecast for January 1, 2005 uses data through December 31,
+2004. After January 1 ends, its load, temperatures and prices become
+available for the January 2 forecast, and so on through December 31,
+2005. Your notebook must produce all 365 daily forecasts this way, in
+date order.</p>
+<ul>
+<li><p><strong>Goal 1. Tomorrow’s hourly load:</strong> the 24 hourly
+loads for each day of 2005 (8,760 values).</p></li>
+<li><p><strong>Goal 2. Tomorrow’s peak load:</strong> the highest hourly
+load of each day of 2005 (365 values).</p></li>
+<li><p><strong>Goal 3. Tomorrow’s peak hour:</strong> the hour (1–24) in
+which each day’s highest load occurs (365 values).</p></li>
+</ul>
+<h2 id="part-b-planning.-forecast-all-of-2006-at-once"><strong>Part B:
+Planning. Forecast all of 2006 at once</strong></h2>
+<p>Use everything through December 31, 2005, plus the 2006 temperatures.
+The 2006 temperatures are the weather that actually occurred. Planners
+use weather scenarios like this to study how the system behaves under a
+given year’s conditions.</p>
+<ul>
+<li><p><strong>Goal 4. Hourly load for 2006</strong> (8,760
+values).</p></li>
+<li><p><strong>Goal 5. Daily peak load for 2006</strong> (365
+values).</p></li>
+<li><p><strong>Goal 6. Daily peak hour for 2006</strong> (365
+values).</p></li>
+</ul>
+<h2 id="part-c-the-money.-what-did-your-forecasts-cost"><strong>Part C:
+The money. What did your forecasts cost?</strong></h2>
+<p>You do not submit anything extra for Part C. The instructor computes
+it from your hourly forecasts.</p>
+<ul>
+<li><p><strong>Goal 7. 2005 procurement cost:</strong> the utility buys
+each hour’s energy day-ahead according to your Goal 1 forecast and
+settles the difference in real time at the 2005 prices.</p></li>
+<li><p><strong>Goal 8. 2006 procurement cost:</strong> the same
+calculation with your Goal 4 forecast and the withheld 2006 prices. This
+is a stress test of the planning forecast: how much would it have cost
+if the utility had bought according to it?</p></li>
+</ul>
+<p>Each goal is scored as <strong>savings compared with a simple
+benchmark forecast</strong> that the utility uses today:</p>
+<ul>
+<li><p><strong>2005 benchmark:</strong> each hour’s load is forecast to
+equal the load in the same hour one week earlier.</p></li>
+<li><p><strong>2006 benchmark:</strong> each hour’s load is forecast to
+equal the load in the same hour, on the same weekday, 52 weeks
+earlier.</p></li>
+</ul>
+<p>You have the 2002–2005 prices, so you can compute your own 2005 cost
+before you submit.</p>
+<h1 id="how-each-goal-is-scored"><strong>6 How each goal is
+scored</strong></h1>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>t</mi></msub><annotation encoding="application/x-tex">{L}_{t}</annotation></semantics></math>
+is the actual load and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>L</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub><annotation encoding="application/x-tex">{\hat{L}}_{t}</annotation></semantics></math>
+your forecast in hour
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+in MWh (kWh divided by 1,000).
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>P</mi><mi>t</mi><mrow><mi>D</mi><mi>A</mi></mrow></msubsup><annotation encoding="application/x-tex">{P}_{t}^{DA}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>P</mi><mi>t</mi><mrow><mi>R</mi><mi>T</mi></mrow></msubsup><annotation encoding="application/x-tex">{P}_{t}^{RT}</annotation></semantics></math>
+are the day-ahead and real-time prices in $/MWh, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>
+= $5/MWh is the imbalance fee.</p>
+<p><strong>Hourly load and peak load (Goals 1, 2, 4, 5): mean absolute
+percentage error (MAPE), lower is better.</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>A</mi><mi>P</mi><mi>E</mi><mo>=</mo><mfrac><mn>100</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mrow><mo stretchy="true" form="prefix">|</mo><mfrac><mrow><msub><mi>L</mi><mi>t</mi></msub><mo>−</mo><msub><mover><mi>L</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub></mrow><msub><mi>L</mi><mi>t</mi></msub></mfrac><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">MAPE=\frac{100}{n}\sum\limits_{t=1}^{n}\left|{\frac{{L}_{t}-{\hat{L}}_{t}}{{L}_{t}}}\right|</annotation></semantics></math></p>
+<p><strong>Peak hour (Goals 3, 6): mean absolute error in hours, lower
+is better.</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mi>d</mi></msub><annotation encoding="application/x-tex">{h}_{d}</annotation></semantics></math>
+is the actual peak hour of day
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>h</mi><mo accent="true">̂</mo></mover><mi>d</mi></msub><annotation encoding="application/x-tex">{\hat{h}}_{d}</annotation></semantics></math>
+your forecast. Hours are compared within the same day, so Hour 1 and
+Hour 24 are 23 hours apart. If two hours tie for the peak, the earlier
+one counts.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>A</mi><mi>E</mi><mo>=</mo><mfrac><mn>1</mn><mi>D</mi></mfrac><munderover><mo>∑</mo><mrow><mi>d</mi><mo>=</mo><mn>1</mn></mrow><mi>D</mi></munderover><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>h</mi><mi>d</mi></msub><mo>−</mo><msub><mover><mi>h</mi><mo accent="true">̂</mo></mover><mi>d</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">MAE=\frac{1}{D}\sum\limits_{d=1}^{D}\left|{{h}_{d}-{\hat{h}}_{d}}\right|</annotation></semantics></math></p>
+<p><strong>Procurement cost (Goals 7, 8): higher savings is
+better.</strong> In each hour the utility pays for its day-ahead
+purchase, then settles the shortfall
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>t</mi></msub><annotation encoding="application/x-tex">{s}_{t}</annotation></semantics></math>
+or surplus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mi>t</mi></msub><annotation encoding="application/x-tex">{u}_{t}</annotation></semantics></math>
+in real time:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>t</mi></msub><mo>=</mo><mi>m</mi><mi>a</mi><mi>x</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>L</mi><mi>t</mi></msub><mo>−</mo><msub><mover><mi>L</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>u</mi><mi>t</mi></msub><mo>=</mo><mi>m</mi><mi>a</mi><mi>x</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>L</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub><mo>−</mo><msub><mi>L</mi><mi>t</mi></msub><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">{s}_{t}=max\left({{L}_{t}-{\hat{L}}_{t}, 0}\right)  {u}_{t}=max\left({{\hat{L}}_{t}-{L}_{t}, 0}\right)</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>t</mi></msub><mo>=</mo><msub><mover><mi>L</mi><mo accent="true">̂</mo></mover><mi>t</mi></msub><msubsup><mi>P</mi><mi>t</mi><mrow><mi>D</mi><mi>A</mi></mrow></msubsup><mo>+</mo><msub><mi>s</mi><mi>t</mi></msub><mrow><mo stretchy="true" form="prefix">[</mo><mi>m</mi><mi>a</mi><mi>x</mi><mi>&#8203;</mi><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>P</mi><mi>t</mi><mrow><mi>R</mi><mi>T</mi></mrow></msubsup><mo>,</mo><msubsup><mi>P</mi><mi>t</mi><mrow><mi>D</mi><mi>A</mi></mrow></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>f</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>−</mo><msub><mi>u</mi><mi>t</mi></msub><mrow><mo stretchy="true" form="prefix">[</mo><mi>m</mi><mi>i</mi><mi>n</mi><mi>&#8203;</mi><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>P</mi><mi>t</mi><mrow><mi>R</mi><mi>T</mi></mrow></msubsup><mo>,</mo><msubsup><mi>P</mi><mi>t</mi><mrow><mi>D</mi><mi>A</mi></mrow></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>f</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">{C}_{t}={\hat{L}}_{t} {P}_{t}^{DA} + {s}_{t}\left[{max&#8203;\left({{P}_{t}^{RT},{P}_{t}^{DA}}\right)+f}\right] - {u}_{t}\left[{min&#8203;\left({{P}_{t}^{RT},{P}_{t}^{DA}}\right)-f}\right]</annotation></semantics></math></p>
+<p>A shortfall is bought at the higher of the two prices plus the fee; a
+surplus is sold back at the lower of the two prices minus the fee. This
+“dual-price” rule is similar to the imbalance settlement used in several
+European power markets; PJM itself settles deviations at one real-time
+price plus separate deviation charges. Every forecast error therefore
+costs money, and a perfect forecast has the lowest possible cost,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munderover><mo>∑</mo><mi>t</mi><mrow></mrow></munderover><msub><mi>L</mi><mi>t</mi></msub><msubsup><mi>P</mi><mi>t</mi><mrow><mi>D</mi><mi>A</mi></mrow></msubsup></mrow><annotation encoding="application/x-tex">\sum\limits_{t}^{}{L}_{t}{P}_{t}^{DA}</annotation></semantics></math>.
+Your score is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>a</mi><mi>v</mi><mi>i</mi><mi>n</mi><mi>g</mi><mi>s</mi><mo>=</mo><munderover><mo>∑</mo><mi>t</mi><mrow></mrow></munderover><msubsup><mi>C</mi><mi>t</mi><mrow><mi>b</mi><mi>e</mi><mi>n</mi><mi>c</mi><mi>h</mi><mi>m</mi><mi>a</mi><mi>r</mi><mi>k</mi></mrow></msubsup><mo>−</mo><munderover><mo>∑</mo><mi>t</mi><mrow></mrow></munderover><msubsup><mi>C</mi><mi>t</mi><mrow><mi>t</mi><mi>e</mi><mi>a</mi><mi>m</mi></mrow></msubsup></mrow><annotation encoding="application/x-tex">Savings=\sum\limits_{t}^{}{C}_{t}^{benchmark}-\sum\limits_{t}^{}{C}_{t}^{team}</annotation></semantics></math></p>
+<p>For information only, the instructor also reports:</p>
+<ul>
+<li><p>your average extra cost on your worst 5% of days compared with
+the benchmark: the days that would have reached the CFO’s desk;</p></li>
+<li><p>your cost under a simple single-price settlement (every deviation
+at the real-time price, no fee), so you can see how the settlement rule
+itself changes which forecasts look cheap.</p></li>
+</ul>
+<h1 id="worked-example"><strong>7 Worked example</strong></h1>
+<p>Actual demand in one hour is 1,000 MWh and the day-ahead price is
+$50/MWh. Team A forecasts 950 MWh and Team B 1,050 MWh: the same 5%
+error in opposite directions.</p>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Team A (950 MWh, short 50)</th>
+<th style="text-align: left;">Team B (1,050 MWh, surplus 50)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Hot afternoon: real-time price
+$200</strong></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Day-ahead purchase</td>
+<td style="text-align: left;">950 × $50 = $47,500</td>
+<td style="text-align: left;">1,050 × $50 = $52,500</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Real-time settlement</td>
+<td style="text-align: left;">buy 50 × $205 = +$10,250</td>
+<td style="text-align: left;">sell 50 × $45 = −$2,250</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Total cost</td>
+<td style="text-align: left;">$57,750</td>
+<td style="text-align: left;">$50,250</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Extra cost vs. perfect forecast
+($50,000)</td>
+<td style="text-align: left;">$7,750</td>
+<td style="text-align: left;">$250</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Quiet night: real-time price
+$30</strong></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Day-ahead purchase</td>
+<td style="text-align: left;">950 × $50 = $47,500</td>
+<td style="text-align: left;">1,050 × $50 = $52,500</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Real-time settlement</td>
+<td style="text-align: left;">buy 50 × $55 = +$2,750</td>
+<td style="text-align: left;">sell 50 × $25 = −$1,250</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Total cost</td>
+<td style="text-align: left;">$50,250</td>
+<td style="text-align: left;">$51,250</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Extra cost vs. perfect forecast
+($50,000)</td>
+<td style="text-align: left;">$250</td>
+<td style="text-align: left;">$1,250</td>
+</tr>
+</tbody>
+</table></div>
+<p>The same percentage error can cost 30 times more in one hour than in
+another. Which errors are expensive, and when, is for your team to
+figure out.</p>
+<h1 id="leaderboards-and-grading"><strong>8 Leaderboards and
+grading</strong></h1>
+<h2 id="competition-standings"><strong>Competition
+standings</strong></h2>
+<p>Every goal has its own leaderboard. Within each goal, teams are
+ranked (1 = best), and with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+teams, rank
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+earns
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mo>×</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mo>−</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">100\times \left({N-r}\right)/\left({N-1}\right)</annotation></semantics></math>
+points. Tied teams share the average rank. A missing or invalid sheet
+earns 0 points for that goal. The overall score is the weighted sum of
+points:</p>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Goal</th>
+<th style="text-align: left;">Measure</th>
+<th style="text-align: left;">Weight</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1 2005 hourly load</td>
+<td style="text-align: left;">MAPE, lower is better</td>
+<td style="text-align: left;">20%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2 2005 peak load</td>
+<td style="text-align: left;">MAPE, lower is better</td>
+<td style="text-align: left;">10%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3 2005 peak hour</td>
+<td style="text-align: left;">MAE in hours, lower is better</td>
+<td style="text-align: left;">10%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4 2006 hourly load</td>
+<td style="text-align: left;">MAPE, lower is better</td>
+<td style="text-align: left;">30%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5 2006 peak load</td>
+<td style="text-align: left;">MAPE, lower is better</td>
+<td style="text-align: left;">10%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">6 2006 peak hour</td>
+<td style="text-align: left;">MAE in hours, lower is better</td>
+<td style="text-align: left;">10%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">7 2005 procurement</td>
+<td style="text-align: left;">Savings vs. benchmark ($), higher is
+better</td>
+<td style="text-align: left;">5%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">8 2006 procurement</td>
+<td style="text-align: left;">Savings vs. benchmark ($), higher is
+better</td>
+<td style="text-align: left;">5%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Total</strong></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><strong>100%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>An overall tie is broken by the lower Goal 4 MAPE, then by the higher
+Goal 8 savings.</p>
+<h2 id="assignment-grade"><strong>Assignment grade</strong></h2>
+<p>Your grade rewards the quality the work, not only your place on the
+leaderboard. The detailed rubric is posted with this assignment.</p>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Component</th>
+<th style="text-align: left;">Share</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Complete, valid forecasts for Goals 1–6 in
+the submission template</td>
+<td style="text-align: left;">20%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Reproducible executed notebooks, correct
+day-by-day protocol for 2005, sound validation</td>
+<td style="text-align: left;">35%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Evaluation and interpretation: accuracy
+where outcomes are known, comparison with simple benchmarks, error
+patterns, financial results</td>
+<td style="text-align: left;">20%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">10-minute presentation with a clear
+recommendation to utility leadership</td>
+<td style="text-align: left;">20%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Documentation, organization and clear
+individual contributions</td>
+<td style="text-align: left;">5%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Total</strong></td>
+<td style="text-align: left;"><strong>100%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="integrity-of-the-2005-forecasts"><strong>Integrity of the 2005
+forecasts</strong></h2>
+<p>The 2005 load is in your data file, so Goals 1–3 and 7 are a
+backtest: what matters is that each day’s forecast was made without
+seeing that day. The instructor will rerun your notebooks. A 2005
+forecast that uses the target day’s actual load, temperatures or prices,
+or anything later, is not eligible for the leaderboard, whatever its
+score. The 2006 goals are scored blind.</p>
+<h1 id="what-to-submit"><strong>9 What to submit</strong></h1>
+<p>Each team submits on Brightspace by the deadline:</p>
+<ol type="1">
+<li><p><strong>SubmissionTemplate.xlsx</strong>, completed. Fill in the
+Team sheet and the yellow column of each Goal sheet. Do not change
+dates, hours, sheet names or headers.</p></li>
+<li><p><strong>Your Python notebooks (.ipynb), executed, with outputs
+saved.</strong> Several notebooks are fine if you split the work.</p>
+<ul>
+<li><p>List the contributors in the first cell of each notebook, and
+state who did what.</p></li>
+<li><p>The notebooks must reproduce everything from the raw data:
+preparation, model building, validation, the day-by-day 2005 forecasts,
+the 2006 forecasts, and any cost calculations you report.</p></li>
+<li><p>Your 2005 code must make the information cutoff visible: for each
+target date, a reader should be able to see which data the forecast
+used.</p></li>
+<li><p>For each goal, show the first and last five rows of your final
+forecast table (for example with head() and tail()). They must match the
+submitted workbook.</p></li>
+</ul></li>
+<li><p><strong>Your presentation (PowerPoint).</strong></p></li>
+</ol>
+<h1 id="the-presentation"><strong>10 The presentation</strong></h1>
+<p>Ten minutes per team, all four members speaking. Present to the
+utility’s leadership team, not to a statistics class. Suggested
+flow:</p>
+<ul>
+<li><p><strong>The problem and your approach (4 min):</strong> what
+drives this utility’s demand, and the forecasting choices you
+made.</p></li>
+<li><p><strong>Results (3 min):</strong> for <strong>2005</strong>, your
+actual accuracy on the day-by-day backtest and on your validation
+periods, compared with simple benchmark forecasts, including the
+hottest, coldest and peak days. For <strong>2006</strong> the outcomes
+are hidden: explain how you validated your annual model and how accurate
+you expect it to be, and why.</p></li>
+<li><p><strong>The money (2 min):</strong> for <strong>2005</strong>,
+what your forecasts cost compared with the benchmark, and on the worst
+days. For <strong>2006</strong>, what you expect, and where the risk
+lies. <strong>When are your forecast errors most costly, and what would
+you change in your modeling to reduce them?</strong> Should the utility
+buy exactly its load forecast, or more or less than it, and
+why?</p></li>
+<li><p><strong>Recommendation (1 min):</strong> which approach the
+utility should use, for which job, and why.</p></li>
+</ul>
+<p>After all teams have presented, the instructor reveals the 2006
+results, and we compare them with what each team expected.</p>
+<p>Be ready to defend your choices. Credible validation and business
+judgment matter more than the number of models you tried.</p>
+<h1 id="rules"><strong>11 Rules</strong></h1>
+<ul>
+<li><p>Any method, package or model is allowed, including ones not
+covered in class.</p></li>
+<li><p>External public data may be used if your notebook documents its
+source, and if it respects the Part A rule: nothing observed on the
+target day or later.</p></li>
+</ul>
+<h1 id="appendix-grading-rubric"><strong>Appendix: Grading
+Rubric</strong></h1>
+<p>Your grade measures the quality of the analytical work behind your
+forecasts. The competition leaderboard measures the forecasts’ accuracy
+and financial results. The two are assessed separately: a strong grade
+does not require a top leaderboard place, and a top place does not by
+itself earn a strong grade.</p>
+<p><strong>Sophistication is not the same as complexity.</strong> You
+may use any models, algorithms or approaches you consider appropriate.
+Your work is judged on the quality of your reasoning, experimentation,
+validation and conclusions, not on the number or complexity of the
+models you use. A well-specified regression that you show, with
+evidence, to outperform more complicated alternatives can earn full
+credit, and so can an ensemble or neural network that you show genuinely
+improves on simpler approaches.</p>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Component</th>
+<th style="text-align: left;">Points</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1. Modeling strategy, innovation and
+depth</td>
+<td style="text-align: left;">30</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2. Model development, validation and
+selection</td>
+<td style="text-align: left;">25</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3. Forecast evaluation and business
+insight</td>
+<td style="text-align: left;">20</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4. Executive presentation</td>
+<td style="text-align: left;">15</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5. Reproducibility, submission quality and
+team contributions</td>
+<td style="text-align: left;">10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Total</strong></td>
+<td style="text-align: left;"><strong>100</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Component</th>
+<th style="text-align: left;">Excellent</th>
+<th style="text-align: left;">Satisfactory</th>
+<th style="text-align: left;">Needs improvement</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>1. Modeling strategy, innovation
+and depth</strong> (30)</td>
+<td style="text-align: left;">Substantial engagement with the
+forecasting problem. Investigates meaningfully different modeling
+approaches and develops thoughtful predictors. Examines nonlinearities,
+trends, seasonality, weather sensitivity and relevant time dependencies.
+Adapts the approach to the different forecast horizons and to the
+peak-demand goals. Shows creativity or careful methodological
+refinement, supported by evidence rather than complexity for its own
+sake. (27–30)</td>
+<td style="text-align: left;">Reasonable models and predictors with some
+experimentation, but limited exploration of alternative strategies or
+features specific to this problem. (18–26)</td>
+<td style="text-align: left;">Relies mainly on default models, with
+little explanation of why they suit the problem or how they could be
+improved. (0–17)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>2. Model development, validation
+and selection</strong> (25)</td>
+<td style="text-align: left;">Rigorous time-series validation suited to
+each forecast horizon. Systematically compares meaningful alternatives
+against simple benchmark forecasts, examines tuning choices and model
+assumptions where relevant, and gives clear reasons for the final
+choices. Separates genuine improvements from overfitting and explains
+the trade-offs among accuracy, stability, complexity and
+interpretability. (23–25)</td>
+<td style="text-align: left;">Appropriate validation and some comparison
+of alternatives, but limited experimentation or thin justification of
+the final models. (15–22)</td>
+<td style="text-align: left;">Weak validation, little meaningful
+comparison, unsupported model choices, or serious methodological
+problems. (0–14)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>3. Forecast evaluation and
+business insight</strong> (20)</td>
+<td style="text-align: left;">Goes beyond overall error metrics to study
+the structure of the errors: peak demand, unusual temperatures, seasons
+and hours. Connects forecast performance to procurement cost, identifies
+the financially costly errors, and makes practical recommendations based
+on the evidence. Discusses expected 2006 performance and its
+uncertainty. (18–20)</td>
+<td style="text-align: left;">Reports the relevant metrics with
+reasonable interpretation, but limited analysis of when the models
+succeed or fail, or of how errors affect business results. (12–17)</td>
+<td style="text-align: left;">Mainly reports numbers, without meaningful
+interpretation or actionable insight. (0–11)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>4. Executive presentation</strong>
+(15)</td>
+<td style="text-align: left;">A compelling, evidence-based
+recommendation to utility leadership. Explains modeling decisions,
+results, trade-offs and financial implications clearly. All four members
+contribute, the team stays within 10 minutes, and it shows command of
+the work in questions. (14–15)</td>
+<td style="text-align: left;">Explains the main methods and findings
+clearly, but with limited justification, depth or business
+recommendation. (9–13)</td>
+<td style="text-align: left;">No coherent analytical argument,
+unsupported conclusions, or the significance of the results is not
+communicated. (0–8)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>5. Reproducibility, submission
+quality and team contributions</strong> (10)</td>
+<td style="text-align: left;">Complete and consistent forecasts for all
+six goals in the submission template. Notebooks are executed with
+outputs saved, document the workflow and the 2005 information cutoffs,
+and reproduce the submitted forecasts. Each member’s contribution is
+stated. (9–10)</td>
+<td style="text-align: left;">Complete submission with minor gaps in
+reproducibility or documentation. (6–8)</td>
+<td style="text-align: left;">Missing forecasts, significant
+inconsistencies, or notebooks that do not reproduce the submitted
+results. (0–5)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Leaderboard eligibility.</strong> A team whose notebooks show
+that a 2005 forecast used the target day’s actual load, temperatures or
+prices, or any later information, is removed from the Goal 1, 2, 3 and 7
+leaderboards, whatever its score. This is also assessed under components
+2 and 5.</p>
+</main>
+</body>
+</html>
